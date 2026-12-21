@@ -298,9 +298,9 @@ export const expressionsEntries: Entry[] = [
     snowparkCode: 'round(col("amount"), 1)',
     polarsCode: 'pl.col("amount").round(1)',
     difference:
-      'どちらも「対象の列」「小数点以下の桁数」という同じ形の引数を取る、両API間で最も差の小さい関数の1つです。`12.345`を小数点1桁に丸めて実行して確認したところ、どちらも`12.3`になりました（四捨五入ではなく偶数への丸め＝銀行丸めになる境界値には注意）。',
+      'どちらも「対象の列」「小数点以下の桁数」という同じ形の引数を取る、両API間で最も差の小さい関数の1つです。`12.345`を小数点1桁に丸めて実行して確認したところ、どちらも`12.3`になりました（Polars は偶数への丸め＝銀行丸め、Snowflake は既定で0から遠い側への丸めなので、ちょうど0.5の境界値では結果が変わることがある）。',
     pitfall:
-      '桁数を省略したときの既定値（0＝整数に丸める）は共通だが、**境界値（ちょうど0.5の場合）の丸め方向がライブラリやSnowflakeのセッション設定によって変わることがあります**。金額計算など丸め方向が結果に影響する場面では、実際の値で境界ケースを個別に検証してください。',
+      '桁数を省略したときの既定値（0＝整数に丸める）は共通だが、**境界値（ちょうど0.5の場合）の丸め方向はライブラリによって違います**。Snowflake の ROUND はセッション設定ではなく引数 rounding_mode で決まり、既定は HALF_AWAY_FROM_ZERO（0から遠い側へ）です。金額計算など丸め方向が結果に影響する場面では、実際の値で境界ケースを個別に検証してください。',
     snowparkDocUrl:
       'https://docs.snowflake.com/en/developer-guide/snowpark/reference/python/latest/snowpark/api/snowflake.snowpark.functions.round',
     polarsDocUrl: 'https://docs.pola.rs/api/python/stable/reference/expressions/api/polars.Expr.round.html',

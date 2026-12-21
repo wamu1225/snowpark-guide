@@ -168,7 +168,7 @@ export const projectionEntries: Entry[] = [
     difference:
       'Snowparkの columns プロパティは必要に応じてメタデータクエリを発行して列名を返します。Polars LazyFrameは、評価せずスキーマだけを解決する collect_schema() を経由して列名を取り出す設計です。',
     pitfall:
-      'Polars LazyFrameの旧 .columns プロパティは非推奨になっています（実行時に DeprecationWarning が出ます）。2026年時点の最新版では collect_schema().names() が正式な取得方法で、.columns はスキーマ解決のコストを毎回払う非効率な経路として警告されます。',
+      'Polars LazyFrameの旧 .columns プロパティは重い操作になりえます（実行時に PerformanceWarning が出ます。非推奨ではありません）。2026年時点の最新版では collect_schema().names() が正式な取得方法で、.columns はスキーマ解決のコストを毎回払う非効率な経路として警告されます。',
     snowparkDocUrl:
       'https://docs.snowflake.com/en/developer-guide/snowpark/reference/python/latest/snowpark/api/snowflake.snowpark.DataFrame.columns',
     polarsDocUrl:
