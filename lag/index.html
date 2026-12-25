@@ -23,9 +23,9 @@
       src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9102538151148380"
       crossorigin="anonymous"
     ></script>
-    <script type="module" crossorigin src="../assets/index-BX-nrnnQ.js"></script>
+    <script type="module" crossorigin src="../assets/index-D10j-dc7.js"></script>
     <link rel="stylesheet" crossorigin href="../assets/index-Cj1a5bcD.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"lag","description":"パーティション内で、1つ前（過去）の行の値を取得します。 Snowparkでの書き方とPolarsでの書き方を並べて解説します。","url":"https://study-apps.com/snowpark-guide/lag/","dateModified":"2026-08-24","inLanguage":"ja"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"lag","description":"パーティション内で、1つ前（過去）の行の値を取得します。 Snowparkでの書き方とPolarsでの書き方を並べて解説します。","url":"https://study-apps.com/snowpark-guide/lag/","dateModified":"2026-12-25","inLanguage":"ja"}</script>
   </head>
   <body>
     <div id="root"><div style="max-width:760px;margin:0 auto;padding:24px 16px;font-family:sans-serif;line-height:1.8;color:#0f172a">
@@ -39,7 +39,7 @@
       </div>
       <div style="flex:1;min-width:260px">
         <h2 style="color:#c026d3;font-size:0.9rem">POLARS <span style="opacity:0.75;font-weight:500">実行確認済み</span></h2>
-        <pre style="background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px;overflow-x:auto"><code>ldf.sort([&quot;department&quot;, &quot;employee&quot;]).with_columns(pl.col(&quot;salary&quot;).shift(1).over(&quot;department&quot;).alias(&quot;prev_salary&quot;))</code></pre>
+        <pre style="background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px;overflow-x:auto"><code>ldf.sort([&quot;department&quot;, &quot;salary&quot;], descending=[False, True]).with_columns(pl.col(&quot;salary&quot;).shift(1).over(&quot;department&quot;).alias(&quot;prev_salary&quot;))</code></pre>
       </div>
     </div>
     <h2 style="font-size:1.05rem">挙動・設計の違い</h2>
@@ -53,7 +53,7 @@
       <li><a href="https://docs.snowflake.com/en/developer-guide/snowpark/reference/python/latest/snowpark/api/snowflake.snowpark.functions.lag" style="color:#38bdf8">Snowpark 公式リファレンス（lag）</a></li>
       <li><a href="https://docs.pola.rs/api/python/stable/reference/expressions/api/polars.Expr.shift.html" style="color:#38bdf8">Polars 公式リファレンス（lag）</a></li>
     </ul>
-    <p style="color:#94a3b8;font-size:0.85rem">Polars 1.43.2 で実行確認 / Snowpark Python SDK 1.54.0 で静的検証（2026-08-24）</p>
+    <p style="color:#94a3b8;font-size:0.85rem">Polars 1.43.2 で実行確認 / Snowpark Python SDK 1.60.0 で静的検証（2026-12-25）</p>
     <nav style="margin-top:24px;display:flex;gap:16px;flex-wrap:wrap;font-size:0.85rem"><a href="/snowpark-guide/about/" style="color:#94a3b8">このサイトについて</a><a href="/snowpark-guide/privacy/" style="color:#94a3b8">プライバシーポリシー</a></nav>
   </div></div>
   </body>

@@ -23,9 +23,9 @@
       src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9102538151148380"
       crossorigin="anonymous"
     ></script>
-    <script type="module" crossorigin src="../assets/index-BX-nrnnQ.js"></script>
+    <script type="module" crossorigin src="../assets/index-D10j-dc7.js"></script>
     <link rel="stylesheet" crossorigin href="../assets/index-Cj1a5bcD.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"subtract / except_","description":"片方のDataFrameから、もう片方にも存在する行を取り除きます（差集合）。 Snowparkでの書き方とPolarsでの書き方を並べて解説します。","url":"https://study-apps.com/snowpark-guide/subtract/","dateModified":"2026-08-23","inLanguage":"ja"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"subtract / except_","description":"片方のDataFrameから、もう片方にも存在する行を取り除きます（差集合）。 Snowparkでの書き方とPolarsでの書き方を並べて解説します。","url":"https://study-apps.com/snowpark-guide/subtract/","dateModified":"2026-12-25","inLanguage":"ja"}</script>
   </head>
   <body>
     <div id="root"><div style="max-width:760px;margin:0 auto;padding:24px 16px;font-family:sans-serif;line-height:1.8;color:#0f172a">
@@ -39,11 +39,11 @@
       </div>
       <div style="flex:1;min-width:260px">
         <h2 style="color:#c026d3;font-size:0.9rem">POLARS <span style="opacity:0.75;font-weight:500">実行確認済み</span></h2>
-        <pre style="background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px;overflow-x:auto"><code>ldf1.join(ldf2, on=ldf1.collect_schema().names(), how=&quot;anti&quot;)</code></pre>
+        <pre style="background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px;overflow-x:auto"><code>ldf1.join(ldf2, on=ldf1.collect_schema().names(), how=&quot;anti&quot;, nulls_equal=True).unique()</code></pre>
       </div>
     </div>
     <h2 style="font-size:1.05rem">挙動・設計の違い</h2>
-    <p>SnowparkはSQLのEXCEPT（別名MINUS）に変換されます。<code>subtract</code>と<code>except_</code>はSnowpark側の別名で、どちらを呼んでも同じ結果になります。Polars側は全列をキーにした<code>anti</code>結合（もう片方に一致する行を除外する結合）で代用します。実行して確認済み。</p>
+    <p>SnowparkはSQLのEXCEPT（別名MINUS）に変換されます。<code>subtract</code>と<code>except_</code>はSnowpark側の別名で、どちらを呼んでも同じ結果になります。Polars側は全列をキーにした<code>anti</code>結合（もう片方に一致する行を除外する結合）で代用します。EXCEPTは結果の重複行を取り除き、NULLどうしも同じ値とみなすので、<code>nulls_equal=True</code>と<code>.unique()</code>を付けて揃えます。</p>
     <h2 style="font-size:1.05rem;color:#b45309">移行時の落とし穴</h2>
     <p><code>except_</code>という名前は、Pythonの予約語<code>except</code>と衝突しないよう末尾にアンダースコアが付いています。うっかり<code>except</code>と書くとPythonの構文エラーになります。</p>
     <h2 style="font-size:1.05rem">結合・集合演算の他のメソッド</h2><ul style="padding-left:20px"><li><a href="/snowpark-guide/join/" style="color:#38bdf8">join</a> ── 2つのDataFrameを結合します。</li><li><a href="/snowpark-guide/union/" style="color:#38bdf8">union</a> ── 2つのDataFrameを縦に連結し、重複行を取り除きます。</li><li><a href="/snowpark-guide/union-all/" style="color:#38bdf8">union_all / unionAll</a> ── 2つのDataFrameを縦に連結します。重複行はそのまま残します。</li><li><a href="/snowpark-guide/union-by-name/" style="color:#38bdf8">union_by_name / unionByName</a> ── 列の並び順ではなく列名を基準に2つのDataFrameを連結します。</li><li><a href="/snowpark-guide/intersect/" style="color:#38bdf8">intersect</a> ── 2つのDataFrameの両方に存在する行だけを残します（積集合）。</li><li><a href="/snowpark-guide/join-how-types/" style="color:#38bdf8">join の how（結合の種類）</a> ── inner/left/full/semi/anti など、結合の種類を切り替えます。</li></ul>
@@ -53,7 +53,7 @@
       <li><a href="https://docs.snowflake.com/en/developer-guide/snowpark/reference/python/latest/snowpark/api/snowflake.snowpark.DataFrame.except_" style="color:#38bdf8">Snowpark 公式リファレンス（subtract / except_）</a></li>
       <li><a href="https://docs.pola.rs/api/python/stable/reference/lazyframe/api/polars.LazyFrame.join.html" style="color:#38bdf8">Polars 公式リファレンス（subtract / except_）</a></li>
     </ul>
-    <p style="color:#94a3b8;font-size:0.85rem">Polars 1.43.2 で実行確認 / Snowpark Python SDK 1.54.0 で静的検証（2026-08-23）</p>
+    <p style="color:#94a3b8;font-size:0.85rem">Polars 1.43.2 で実行確認 / Snowpark Python SDK 1.60.0 で静的検証（2026-12-25）</p>
     <nav style="margin-top:24px;display:flex;gap:16px;flex-wrap:wrap;font-size:0.85rem"><a href="/snowpark-guide/about/" style="color:#94a3b8">このサイトについて</a><a href="/snowpark-guide/privacy/" style="color:#94a3b8">プライバシーポリシー</a></nav>
   </div></div>
   </body>
