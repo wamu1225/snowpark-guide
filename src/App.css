@@ -5,8 +5,10 @@
   --surface: #ffffff;
   --snowpark: #0284c7;
   --snowpark-bg: #e0f2fe;
+  --snowpark-ink: #0171ab; /* 12-25 監督：淡い地の上の文字用（3.57→4.63） */
   --polars: #c026d3;
   --polars-bg: #fae8ff;
+  --polars-ink: #b022c2; /* 12-25 監督：4.05→4.68 */
   --code-bg: #0f172a;
   --code-ink: #e2e8f0;
   --warn: #b45309;
@@ -267,12 +269,12 @@ code:not(pre code) {
 }
 
 .code-compare__label--snowpark {
-  color: var(--snowpark);
+  color: var(--snowpark-ink);
   background: var(--snowpark-bg);
 }
 
 .code-compare__label--polars {
-  color: var(--polars);
+  color: var(--polars-ink);
   background: var(--polars-bg);
 }
 
