@@ -75,9 +75,9 @@ export const joinsEntries: Entry[] = [
     category: 'joins',
     summary: '列の並び順ではなく列名を基準に2つのDataFrameを連結します。',
     snowparkCode: 'df1.union_by_name(df2)',
-    polarsCode: 'pl.concat([ldf1, ldf2], how="diagonal")',
+    polarsCode: 'pl.concat([ldf1, ldf2], how="diagonal").unique()',
     difference:
-      '列名にもとづいてスキーマの異なるDataFrameを結合し、片方にしかない列はもう片方でNULLになります。実行して確認したところ、Polarsの`how="diagonal"`も同様に不足列をnullで埋めて連結します。',
+      '列名にもとづいてDataFrameを縦に連結します。Snowparkの`union_by_name`は`union`と同じく**重複行を取り除く**ため（残すなら`union_all_by_name`）、Polarsでは`how="diagonal"`で連結したあと`.unique()`を付けて揃えます。`how="diagonal"`は片方にしかない列をnullで埋めます。',
     pitfall:
       'Snowparkの`union_by_name`には`allow_missing_columns`という引数があり、既定では列が完全に一致しないとエラーになります（明示的にTrueを渡すと不足列を許容します）。Polars側は`how="diagonal"`を指定した時点で不足列の補完が既定の挙動になっており、両者で「列不足を許容するかどうか」の既定値が異なる点に注意が必要です。',
     snowparkDocUrl:
@@ -87,8 +87,8 @@ export const joinsEntries: Entry[] = [
       polarsExecuted: true,
       snowparkStaticChecked: true,
       polarsVersion: '1.43.2',
-      snowparkSdkVersion: '1.54.0',
-      date: '2026-08-23',
+      snowparkSdkVersion: '1.60.0',
+      date: '2026-12-25',
     },
   },
   {
@@ -97,9 +97,9 @@ export const joinsEntries: Entry[] = [
     category: 'joins',
     summary: '2つのDataFrameの両方に存在する行だけを残します（積集合）。',
     snowparkCode: 'df1.intersect(df2)',
-    polarsCode: 'ldf1.join(ldf2, on=ldf1.collect_schema().names(), how="semi")',
+    polarsCode: 'ldf1.join(ldf2, on=ldf1.collect_schema().names(), how="semi", nulls_equal=True).unique()',
     difference:
-      'SnowparkはSQLのINTERSECTに変換されます。Polarsの`LazyFrame`には直接のintersectメソッドが無いため、全列をキーにした`semi`結合で代用します。実行して確認したところ、この書き方で正しく積集合が得られます。',
+      'SnowparkはSQLのINTERSECTに変換されます。Polarsの`LazyFrame`には直接のintersectメソッドが無いため、全列をキーにした`semi`結合で代用します。INTERSECTは結果の重複行を取り除き、NULLどうしも同じ値とみなすので、Polars側では`nulls_equal=True`と`.unique()`を付けて揃えます。',
     pitfall:
       '`how="semi"`結合は「もう片方に一致する行があるかどうか」だけを見る結合で、通常のjoinと違って結合相手側の列は出力に含まれません（左側の列だけが残ります）。SQLのINTERSECTとは呼び方も返す列も違う概念なので、単純な言い換えとして覚えるより「semi結合」という独立した仕組みとして理解する方が誤解が少ないです。',
     snowparkDocUrl:
@@ -109,8 +109,8 @@ export const joinsEntries: Entry[] = [
       polarsExecuted: true,
       snowparkStaticChecked: true,
       polarsVersion: '1.43.2',
-      snowparkSdkVersion: '1.54.0',
-      date: '2026-08-23',
+      snowparkSdkVersion: '1.60.0',
+      date: '2026-12-25',
     },
   },
   {
@@ -119,9 +119,9 @@ export const joinsEntries: Entry[] = [
     category: 'joins',
     summary: '片方のDataFrameから、もう片方にも存在する行を取り除きます（差集合）。',
     snowparkCode: 'df1.subtract(df2)  # df1.except_(df2) でも同じ',
-    polarsCode: 'ldf1.join(ldf2, on=ldf1.collect_schema().names(), how="anti")',
+    polarsCode: 'ldf1.join(ldf2, on=ldf1.collect_schema().names(), how="anti", nulls_equal=True).unique()',
     difference:
-      'SnowparkはSQLのEXCEPT（別名MINUS）に変換されます。`subtract`と`except_`はSnowpark側の別名で、どちらを呼んでも同じ結果になります。Polars側は全列をキーにした`anti`結合（もう片方に一致する行を除外する結合）で代用します。実行して確認済み。',
+      'SnowparkはSQLのEXCEPT（別名MINUS）に変換されます。`subtract`と`except_`はSnowpark側の別名で、どちらを呼んでも同じ結果になります。Polars側は全列をキーにした`anti`結合（もう片方に一致する行を除外する結合）で代用します。EXCEPTは結果の重複行を取り除き、NULLどうしも同じ値とみなすので、`nulls_equal=True`と`.unique()`を付けて揃えます。',
     pitfall:
       '`except_`という名前は、Pythonの予約語`except`と衝突しないよう末尾にアンダースコアが付いています。うっかり`except`と書くとPythonの構文エラーになります。',
     snowparkDocUrl:
@@ -131,8 +131,8 @@ export const joinsEntries: Entry[] = [
       polarsExecuted: true,
       snowparkStaticChecked: true,
       polarsVersion: '1.43.2',
-      snowparkSdkVersion: '1.54.0',
-      date: '2026-08-23',
+      snowparkSdkVersion: '1.60.0',
+      date: '2026-12-25',
     },
   },
   {

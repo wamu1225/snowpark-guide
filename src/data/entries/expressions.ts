@@ -103,7 +103,7 @@ export const expressionsEntries: Entry[] = [
     difference:
       'SnowparkはSQLの`CAST(id AS INTEGER)`に変換されます。Polarsは内部のArrow型を指定した型へ変換します。',
     pitfall:
-      '**変換できない値があったときの既定の挙動が違います**。実行して確認したところ、Polarsで文字列`"abc"`を整数へキャストしようとすると既定（`strict=True`）では例外`InvalidOperationError`になります。`cast(pl.Int32, strict=False)`を指定すると、変換できない値だけが`null`になり処理は止まりません。Snowpark側も設定によってエラーとNULL変換のどちらにもなり得るため、**どちらのAPIでも「失敗時にエラーにするかnullにするか」を明示的に決めて書く**必要があります。',
+      '**変換できない値があったときの既定の挙動が違います**。実行して確認したところ、Polarsで文字列`"abc"`を整数へキャストしようとすると既定（`strict=True`）では例外`InvalidOperationError`になります。`cast(pl.Int32, strict=False)`を指定すると、変換できない値だけが`null`になり処理は止まりません。Snowflakeの`CAST`は変換できない値があるとエラーになり、NULLにしたいときは`col("id").try_cast(IntegerType())`を使います（`TRY_CAST`は元が文字列の場合向け）。**どちらのAPIでも「失敗時にエラーにするかnullにするか」を明示的に決めて書く**必要があります。',
     snowparkDocUrl:
       'https://docs.snowflake.com/en/developer-guide/snowpark/reference/python/latest/snowpark/api/snowflake.snowpark.Column.cast',
     polarsDocUrl: 'https://docs.pola.rs/api/python/stable/reference/expressions/api/polars.Expr.cast.html',
@@ -111,8 +111,8 @@ export const expressionsEntries: Entry[] = [
       polarsExecuted: true,
       snowparkStaticChecked: true,
       polarsVersion: '1.43.2',
-      snowparkSdkVersion: '1.54.0',
-      date: '2026-08-24',
+      snowparkSdkVersion: '1.60.0',
+      date: '2026-12-25',
     },
   },
   {
@@ -188,7 +188,7 @@ export const expressionsEntries: Entry[] = [
     polarsCode:
       'pl.col("name").str.strip_chars()  # 両端\npl.col("name").str.strip_chars_start()  # 左端のみ\npl.col("name").str.strip_chars_end()  # 右端のみ',
     difference:
-      'Snowparkの`trim`はSQLの`TRIM`にそのまま対応し、既定では空白を取り除きます（第2引数で任意の文字集合を指定可能）。Polarsは`strip_chars`系のメソッドで、こちらも引数を省略すると空白を対象にします。`"  Alice  "`を実行して確認したところ、両方とも`"Alice"`になりました。',
+      'Snowparkの`trim`はSQLの`TRIM`にそのまま対応し、第2引数を省略すると**半角スペースだけ**を取り除きます（タブや改行は残ります）。Polarsの`strip_chars`系は、引数を省略するとタブや改行を含む空白文字全般を取り除きます。`"  Alice  "`のように半角スペースだけの場合は、両方とも`"Alice"`になります。',
     pitfall:
       '名前の対応が1対1ではありません。Snowparkは`trim`/`ltrim`/`rtrim`の3関数だが、Polarsは`strip_chars`/`strip_chars_start`/`strip_chars_end`と、両端・開始・終了を表す語が異なります（`l`/`r`ではなく`start`/`end`）。SnowparkのコードをPolarsへ機械的にリネームするだけでは対応しません。',
     snowparkDocUrl:
@@ -197,9 +197,9 @@ export const expressionsEntries: Entry[] = [
     verified: {
       polarsExecuted: true,
       snowparkStaticChecked: true,
-      polarsVersion: '1.36.1',
-      snowparkSdkVersion: '1.51.1',
-      date: '2026-08-27',
+      polarsVersion: '1.43.2',
+      snowparkSdkVersion: '1.60.0',
+      date: '2026-12-25',
     },
   },
   {
@@ -322,16 +322,16 @@ export const expressionsEntries: Entry[] = [
     difference:
       'Snowparkは第1引数に対象列、第2引数に正規表現パターン、第3引数（省略可・既定は空文字）に置換後の文字列を渡します。Polarsの`str.replace_all`もパターンと置換文字列を渡す形は同じです。空白文字（`\\s+`）を除去するコードを実行して確認したところ、どちらも同じ結果になります。',
     pitfall:
-      '正規表現の方言自体はほぼ共通（PCRE系）だが、**Polarsの`str.replace_all`は既定で正規表現として解釈する**一方、リテラル文字列として置換したいだけの場合は`literal=True`を明示しないと、パターン中の`.`や`(`のような正規表現の特殊文字が意図せずマッチしてしまいます。単純な文字列置換のつもりで特殊文字を含む文字列を渡すと、Snowpark側・Polars側どちらでも同じ落とし穴になります。',
+      '正規表現の方言は同じではありません（SnowflakeはPOSIX ERE系に`\\d`などを加えた記法で非貪欲の`*?`は使えず、PolarsはRustの`regex`クレートの記法です）。また、**Polarsの`str.replace_all`は既定で正規表現として解釈する**一方、リテラル文字列として置換したいだけの場合は`literal=True`を明示しないと、パターン中の`.`や`(`のような正規表現の特殊文字が意図せずマッチしてしまいます。単純な文字列置換のつもりで特殊文字を含む文字列を渡すと、Snowpark側・Polars側どちらでも同じ落とし穴になります。',
     snowparkDocUrl:
       'https://docs.snowflake.com/en/developer-guide/snowpark/reference/python/latest/snowpark/api/snowflake.snowpark.functions.regexp_replace',
     polarsDocUrl: 'https://docs.pola.rs/api/python/stable/reference/expressions/api/polars.Expr.str.replace_all.html',
     verified: {
       polarsExecuted: true,
       snowparkStaticChecked: true,
-      polarsVersion: '1.36.1',
-      snowparkSdkVersion: '1.51.1',
-      date: '2026-08-27',
+      polarsVersion: '1.43.2',
+      snowparkSdkVersion: '1.60.0',
+      date: '2026-12-25',
     },
   },
   {
@@ -364,7 +364,7 @@ export const expressionsEntries: Entry[] = [
     snowparkCode: 'md5(col("name"))\nsha2(col("name"), 256)',
     polarsCode: 'pl.col("name").hash()  # MD5/SHA2そのものではない点に注意（本文参照）',
     difference:
-      'Snowparkの`md5`・`sha2`はSQLの標準的な暗号学的ハッシュ関数（MD5・SHA-256等）をそのまま呼び出します。**Polarsには同名のMD5/SHA2関数がありません**。最も近いのは`.hash()`だが、これはPolars独自の高速ハッシュ（xxHashベース）で、暗号学的ハッシュ関数ではなく、Snowflake側のMD5/SHA2とは全く異なる値になります。実行して確認したところ、`.hash()`の戻り値はSnowflakeのMD5とは桁数もアルゴリズムも異なる64bit整数になります。',
+      'Snowparkの`md5`・`sha2`はSQLの標準的な暗号学的ハッシュ関数（MD5・SHA-256等）をそのまま呼び出します。**Polarsには同名のMD5/SHA2関数がありません**。最も近いのは`.hash()`だが、これはPolars独自の高速ハッシュで、暗号学的ハッシュ関数ではなく（Polarsのバージョンが変わると値が変わることもあります）、Snowflake側のMD5/SHA2とは全く異なる値になります。実行して確認したところ、`.hash()`の戻り値はSnowflakeのMD5とは桁数もアルゴリズムも異なる64bit整数になります。',
     pitfall:
       '**「同じ入力から同じハッシュ値が欲しい」という目的が同じでも、Snowpark側とPolars側で同じ値にはなりません**。他システム（Snowflake側でMD5計算したテーブル等）と突き合わせるためにハッシュ値を使う場合、Polars側で`.hash()`を使うとキーが一致せず突き合わせが失敗します。真にMD5/SHA2互換の値が必要な場合は、Python標準の`hashlib`モジュールを行ごとに適用する（`map_elements`等）必要があり、Polarsのベクトル化された高速処理の恩恵を受けにくくなる点も踏まえて設計してください。',
     snowparkDocUrl:
@@ -373,9 +373,9 @@ export const expressionsEntries: Entry[] = [
     verified: {
       polarsExecuted: true,
       snowparkStaticChecked: true,
-      polarsVersion: '1.36.1',
-      snowparkSdkVersion: '1.51.1',
-      date: '2026-08-27',
+      polarsVersion: '1.43.2',
+      snowparkSdkVersion: '1.60.0',
+      date: '2026-12-25',
     },
   },
   {

@@ -102,7 +102,7 @@ export const executionEntries: Entry[] = [
     difference:
       'Snowparkは結果をPyArrowのバッチストリームとして受け取り、pandas DataFrameへ変換します。Polarsは内部的にすでにApache Arrow形式でデータを保持しているため、ほぼコピーなしで高速にpandasへ変換できます。どちらも実行して確認したところ、`to_pandas()`という同じメソッド名で呼び出せます。',
     pitfall:
-      'Snowflakeの`NUMBER(38, 0)`のような大きな精度の数値型は、pandasへ変換する際に`object`型やdouble精度の`int64`に変換されることがあり、桁数によっては精度が落ちる可能性があります。Polars側は列の型がそのままpandasの対応する型にマッピングされるだけなので、この種の精度の懸念は基本的に発生しません。移行元がSnowparkの大きな数値列だった場合は変換後の値を確認します。',
+      'Snowflakeの`NUMBER`型は、小数部の桁数（scale）が0なら値が収まる範囲で整数型になり、大きな値やNULLを含む整数列、scaleが0より大きい列は`float64`になることがあり、桁数が多いと精度が落ちます。Polarsの`to_pandas()`も型の対応に注意が必要で、たとえば`Decimal`型の列はPythonの`Decimal`を持つ`object`型になります。移行時は変換後の`dtypes`と値を確認します。',
     snowparkDocUrl:
       'https://docs.snowflake.com/en/developer-guide/snowpark/reference/python/latest/snowpark/api/snowflake.snowpark.DataFrame.to_pandas',
     polarsDocUrl: 'https://docs.pola.rs/api/python/stable/reference/dataframe/api/polars.DataFrame.to_pandas.html',
@@ -110,8 +110,8 @@ export const executionEntries: Entry[] = [
       polarsExecuted: true,
       snowparkStaticChecked: true,
       polarsVersion: '1.43.2',
-      snowparkSdkVersion: '1.54.0',
-      date: '2026-08-26',
+      snowparkSdkVersion: '1.60.0',
+      date: '2026-12-25',
     },
   },
   {
@@ -212,7 +212,7 @@ export const executionEntries: Entry[] = [
     difference:
       'Snowparkは`CREATE TABLE AS SELECT`や`INSERT INTO`に相当するデータ移動をSnowflake内で完結させ、巨大なデータセットでも高速にテーブルへ書き込めます。Polarsの`sink_parquet`はストリーミングでファイル（Parquet形式）へ書き出す遅延処理で、実行するとParquetファイルが生成されることを確認済みです。「テーブルへ書く」のか「ファイルへ書く」のかという書き込み先の種類そのものが異なります。',
     pitfall:
-      'Snowparkの`mode="overwrite"`は、書き込み先のテーブルのスキーマが変わる場合の挙動に注意が要ります（列構成が違うと失敗する設定と、自動的にスキーマを合わせる設定があります）。Polars側は「テーブル」という概念自体が無く、常にファイルの新規作成／上書きになるため、Snowpark特有のスキーマ進化の考慮はそのままでは移植できません。',
+      'Snowparkの`mode="overwrite"`は、既定では既存のテーブルを削除して作り直すため、列の構成は書き込むDataFrameのものに置き換わります。テーブルの定義を残して中身だけ入れ替えたい場合は`mode="truncate"`を使います。Polars側は「テーブル」という概念が無く、ファイルの新規作成または上書きになります。',
     snowparkDocUrl:
       'https://docs.snowflake.com/en/developer-guide/snowpark/reference/python/latest/snowpark/api/snowflake.snowpark.DataFrameWriter.save_as_table',
     polarsDocUrl: 'https://docs.pola.rs/api/python/stable/reference/api/polars.LazyFrame.sink_parquet.html',
@@ -220,8 +220,8 @@ export const executionEntries: Entry[] = [
       polarsExecuted: true,
       snowparkStaticChecked: true,
       polarsVersion: '1.43.2',
-      snowparkSdkVersion: '1.54.0',
-      date: '2026-08-26',
+      snowparkSdkVersion: '1.60.0',
+      date: '2026-12-25',
     },
   },
   {

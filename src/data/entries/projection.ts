@@ -37,7 +37,7 @@ export const projectionEntries: Entry[] = [
     difference:
       'Snowparkは指定列を除いた残りの列を明示的に列挙するSQLへ変換します。Polarsは論理プラン上でスキーマから対象列を即座に取り除くだけで、SQLのような列挙は発生しません。',
     pitfall:
-      '存在しない列名を渡したときの挙動が違います。Snowparkは SnowparkSQLException で例外になるが、Polarsはバージョンによって警告のみで処理を続けることがあります（明示的に確認せず流用すると気づかず列が残ります）。',
+      '存在しない列名を渡したときの挙動が違います。Snowparkの`drop`はエラーにせず何もしません（列名の打ち間違いに気づきにくい）。Polarsの`LazyFrame.drop`は既定（`strict=True`）では`collect()`の時点で`ColumnNotFoundError`になり、`strict=False`を指定すると無視します。',
     snowparkDocUrl:
       'https://docs.snowflake.com/en/developer-guide/snowpark/reference/python/latest/snowpark/api/snowflake.snowpark.DataFrame.drop',
     polarsDocUrl: 'https://docs.pola.rs/api/python/stable/reference/lazyframe/api/polars.LazyFrame.drop.html',
@@ -45,8 +45,8 @@ export const projectionEntries: Entry[] = [
       polarsExecuted: true,
       snowparkStaticChecked: true,
       polarsVersion: '1.43.2',
-      snowparkSdkVersion: '1.54.0',
-      date: '2026-08-20',
+      snowparkSdkVersion: '1.60.0',
+      date: '2026-12-25',
     },
   },
   {

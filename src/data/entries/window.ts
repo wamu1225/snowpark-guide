@@ -13,7 +13,7 @@ export const windowEntries: Entry[] = [
     difference:
       'SnowparkはPySpark由来の`WindowSpec`オブジェクトを`Window.partition_by(...).order_by(...)`で組み立て、後述の`rank()`等の式に`.over(window_spec)`として渡します。Polarsには独立した「窓の仕様オブジェクト」という概念がなく、集計したい式の末尾に直接`.over("department")`を付けるだけでパーティションごとの計算になります。',
     pitfall:
-      'Snowparkは並べ替え（`order_by`）を`WindowSpec`の中で一括指定できますが、Polarsの`.over()`自体には並べ替えを指定する引数がありません。`row_number`や`lag`/`lead`のようにパーティション内の順序が結果を左右する計算をPolarsで行うときは、`.over()`を付ける**前に**`sort()`でデータ全体を正しい順序に並べておく必要があります（次の`row_number`のページを参照）。',
+      'Snowparkは並べ替え（`order_by`）を`WindowSpec`の中で指定します。Polarsでは`.over("department", order_by="salary", descending=True)`のように`.over()`の`order_by`引数で指定するか、事前に`sort()`でデータを並べておきます。`row_number`や`lag`/`lead`のように順序が結果を左右する計算では、どちらかを忘れると元データの並び順のまま計算されます。',
     snowparkDocUrl:
       'https://docs.snowflake.com/en/developer-guide/snowpark/reference/python/latest/snowpark/api/snowflake.snowpark.Window',
     polarsDocUrl: 'https://docs.pola.rs/api/python/stable/reference/expressions/api/polars.Expr.over.html',
@@ -21,8 +21,8 @@ export const windowEntries: Entry[] = [
       polarsExecuted: true,
       snowparkStaticChecked: true,
       polarsVersion: '1.43.2',
-      snowparkSdkVersion: '1.54.0',
-      date: '2026-08-24',
+      snowparkSdkVersion: '1.60.0',
+      date: '2026-12-25',
     },
   },
   {
@@ -75,11 +75,11 @@ export const windowEntries: Entry[] = [
     category: 'window',
     summary: 'パーティション内で1から始まる連番をふります。同率でも必ず別の番号になります。',
     snowparkCode: 'row_number().over(window_spec)',
-    polarsCode: '# 先にソートしてから使う\nldf.sort(["department", "salary"]).with_columns(pl.col("salary").cum_count().over("department").alias("rn"))',
+    polarsCode: '# Snowpark側の window_spec（salary の降順）に合わせてソートしてから使う\nldf.sort(["department", "salary"], descending=[False, True]).with_columns(pl.col("salary").cum_count().over("department").alias("rn"))',
     difference:
       'SnowparkはSQLの`ROW_NUMBER()`に変換されます。Polarsには専用の連番関数がなく、`.cum_count()`（累積個数）をパーティションごとに数える形で代用します。実行して確認したところ、同率の値（`rank`では同じ順位になった行）でも、`cum_count`では別々の連番になります。',
     pitfall:
-      '**Polarsの`cum_count()`は、あらかじめデータが正しい順序に並んでいることが前提です**（累積で数えるだけなので、並べ替えの機能自体は持ちません）。パーティション内でどの順に番号をふりたいかに応じて、`.over()`を付ける前に`sort()`しておく必要があります。ソートを忘れると、意図した順序と違う連番になります。',
+      '**Polarsの`cum_count()`は、あらかじめデータが正しい順序に並んでいることが前提です**（累積で数えるだけなので、並べ替えの機能自体は持ちません）。パーティション内でどの順に番号をふりたいかに応じて、事前に`sort()`するか、`.over()`の`order_by`引数で指定する必要があります。ソートを忘れると、意図した順序と違う連番になります。',
     snowparkDocUrl:
       'https://docs.snowflake.com/en/developer-guide/snowpark/reference/python/latest/snowpark/api/snowflake.snowpark.functions.row_number',
     polarsDocUrl: 'https://docs.pola.rs/api/python/stable/reference/expressions/api/polars.Expr.cum_count.html',
@@ -87,8 +87,8 @@ export const windowEntries: Entry[] = [
       polarsExecuted: true,
       snowparkStaticChecked: true,
       polarsVersion: '1.43.2',
-      snowparkSdkVersion: '1.54.0',
-      date: '2026-08-24',
+      snowparkSdkVersion: '1.60.0',
+      date: '2026-12-25',
     },
   },
   {
@@ -97,7 +97,7 @@ export const windowEntries: Entry[] = [
     category: 'window',
     summary: 'パーティション内で、1つ前（過去）の行の値を取得します。',
     snowparkCode: 'lag(col("salary"), 1).over(window_spec)',
-    polarsCode: 'ldf.sort(["department", "employee"]).with_columns(pl.col("salary").shift(1).over("department").alias("prev_salary"))',
+    polarsCode: 'ldf.sort(["department", "salary"], descending=[False, True]).with_columns(pl.col("salary").shift(1).over("department").alias("prev_salary"))',
     difference:
       'SnowparkはSQLの`LAG()`関数に変換されます。Polarsは`.shift(1)`（値を1つ後ろにずらす）で同じ効果を得ます。実行して確認したところ、各パーティションの先頭行は「1つ前が無い」ため両APIとも`NULL`/`null`になります。',
     pitfall:
@@ -109,8 +109,8 @@ export const windowEntries: Entry[] = [
       polarsExecuted: true,
       snowparkStaticChecked: true,
       polarsVersion: '1.43.2',
-      snowparkSdkVersion: '1.54.0',
-      date: '2026-08-24',
+      snowparkSdkVersion: '1.60.0',
+      date: '2026-12-25',
     },
   },
   {
@@ -119,7 +119,7 @@ export const windowEntries: Entry[] = [
     category: 'window',
     summary: 'パーティション内で、1つ後（未来）の行の値を取得します。',
     snowparkCode: 'lead(col("salary"), 1).over(window_spec)',
-    polarsCode: 'ldf.sort(["department", "employee"]).with_columns(pl.col("salary").shift(-1).over("department").alias("next_salary"))',
+    polarsCode: 'ldf.sort(["department", "salary"], descending=[False, True]).with_columns(pl.col("salary").shift(-1).over("department").alias("next_salary"))',
     difference:
       'SnowparkはSQLの`LEAD()`関数に変換されます。Polarsは`shift`に**負の数**（`-1`）を渡すことで「前方向」でなく「後方向」にずらします。実行して確認したところ、各パーティションの末尾行は「1つ後が無い」ため両APIともNULL/nullになります。',
     pitfall:
@@ -131,8 +131,8 @@ export const windowEntries: Entry[] = [
       polarsExecuted: true,
       snowparkStaticChecked: true,
       polarsVersion: '1.43.2',
-      snowparkSdkVersion: '1.54.0',
-      date: '2026-08-24',
+      snowparkSdkVersion: '1.60.0',
+      date: '2026-12-25',
     },
   },
   {
@@ -142,9 +142,9 @@ export const windowEntries: Entry[] = [
     summary: 'パーティション内の行を、指定した個数のグループに行数ができるだけ均等になるよう分割します。',
     snowparkCode: 'ntile(3).over(window_spec)',
     polarsCode:
-      '((pl.col("v").rank(method="ordinal") - 1) * 3 // pl.col("v").count()).over("grp")',
+      'r = pl.col("v").rank(method="ordinal") - 1   # 0始まりの行番号\nq, m = pl.len() // 3, pl.len() % 3             # 1組の基本の行数と、余り\nntile = pl.when(r < m * (q + 1)).then(r // (q + 1)).otherwise(m + (r - m * (q + 1)) // q)\n(ntile + 1).over("grp")',
     difference:
-      'Snowflake公式ドキュメントは「順序付けされたデータセットを、指定したバケット数で**行数が均等になるよう**分割する」と明記している＝**値そのものではなく行の順位（rank）**が基準です。Polarsには同名の専用関数が無いため、`rank(method="ordinal")`（1位・2位…と重複無しの順位）を使って同じ計算式を組み立てる必要があります。7行を3グループに分けて実行して確認したところ、両者とも`[3,2,2]`行ずつに割れます。',
+      'Snowflake公式ドキュメントは「順序付けされたデータセットを、指定したバケット数で**行数が均等になるよう**分割する」と明記している＝**値そのものではなく行の順位（rank）**が基準です。Polarsには同名の専用関数が無いため、`rank(method="ordinal")`（1位・2位…と重複無しの順位）を使って計算式を組み立てる必要があります。行数が割り切れないときは、`NTILE`と同じように先頭の組から1行ずつ多く割り当てます。7行を3グループに分けて実行して確認したところ、両者とも`[3,2,2]`行ずつに割れます。',
     pitfall:
       '**似て非なる`qcut`（値の分位点で区切る関数）を使うと失敗することがあります**。実行して確認したところ、値に重複が多いデータ（例：`[1,1,1,1,1,1,100]`を3分位に分けようとする）では、`qcut`は分位点の境界値が重複してしまい`quantiles are not unique`というエラーで**そもそも実行できません**。一方、上記の`rank`ベースの式は値の重複に関係なく常に行数で均等に割れます。「NTILEの代わり」として`qcut`を選ぶと、データによっては動かないコードになります。',
     snowparkDocUrl:
@@ -153,9 +153,9 @@ export const windowEntries: Entry[] = [
     verified: {
       polarsExecuted: true,
       snowparkStaticChecked: true,
-      polarsVersion: '1.36.1',
-      snowparkSdkVersion: '1.51.1',
-      date: '2026-08-30',
+      polarsVersion: '1.43.2',
+      snowparkSdkVersion: '1.60.0',
+      date: '2026-12-25',
     },
   },
   {
@@ -192,16 +192,16 @@ export const windowEntries: Entry[] = [
     difference:
       'SnowparkはSQLの`FIRST_VALUE`/`LAST_VALUE`ウィンドウ関数に変換されます。Polarsは通常の集約メソッド`first()`/`last()`を`.over()`と組み合わせることで、同じ「グループ内の先頭・末尾の値を全行に展開する」処理になります。実行して確認したところ、`department`でグループ化した`salary`列で、両APIとも各グループの先頭行・末尾行の値が全行に複製されます。',
     pitfall:
-      '**「先頭・末尾」が何を基準にした順序かは、事前の並べ替えに完全に依存します**。SnowparkはWindow仕様の`order_by`が順序を決めますが、Polars側は`.over()`を呼ぶ前に`ldf.sort(...)`で明示的に並べ替えておく必要があります（`lag`/`lead`のページと同じ注意点）。並べ替えを忘れると、Snowflake側では意図した順序で`FIRST_VALUE`が決まるのに、Polars側は元のデータの物理的な並び順のままの「先頭」を返してしまいます。',
+      '**「先頭・末尾」が何を基準にした順序かは、事前の並べ替えに完全に依存します**。SnowparkはWindow仕様の`order_by`が順序を決めますが、Polars側は事前に`ldf.sort(...)`で並べ替えるか、`.over()`の`order_by`引数で指定する必要があります（`lag`/`lead`のページと同じ注意点）。並べ替えを忘れると、Snowflake側では意図した順序で`FIRST_VALUE`が決まるのに、Polars側は元のデータの物理的な並び順のままの「先頭」を返してしまいます。',
     snowparkDocUrl:
       'https://docs.snowflake.com/en/developer-guide/snowpark/reference/python/latest/snowpark/api/snowflake.snowpark.functions.first_value',
     polarsDocUrl: 'https://docs.pola.rs/api/python/stable/reference/expressions/api/polars.Expr.first.html',
     verified: {
       polarsExecuted: true,
       snowparkStaticChecked: true,
-      polarsVersion: '1.36.1',
-      snowparkSdkVersion: '1.51.1',
-      date: '2026-08-30',
+      polarsVersion: '1.43.2',
+      snowparkSdkVersion: '1.60.0',
+      date: '2026-12-25',
     },
   },
 ];
